@@ -7,3 +7,6 @@ JOIN msdb.dbo.backupmediafamily bmf ON bmf.media_set_id = bs.media_set_id
 WHERE bs.backup_start_date >= '20261226'
   AND bs.type IN ('D','I')
 ORDER BY bs.database_name, bs.backup_start_date;
+
+
+Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime='2026-12-26 01:00:00'; EndTime='2026-12-26 01:05:00'} | Sort-Object RecordId | Format-List RecordId, TimeCreated, ProviderName, Id, LevelDisplayName, Message
