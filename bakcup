@@ -10,3 +10,6 @@ ORDER BY bs.database_name, bs.backup_start_date;
 
 
 Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime='2026-12-26 01:00:00'; EndTime='2026-12-26 01:05:00'} | Sort-Object RecordId | Format-List RecordId, TimeCreated, ProviderName, Id, LevelDisplayName, Message
+
+
+Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime='2026-12-26 00:00:00'; EndTime='2026-12-26 01:05:00'} | Where-Object { $_.ProviderName -match 'SQLVDI|SQLWRITER|VSS|ESENT|Azure|Backup' -or $_.Id -in 3041,3197,3198,18264 } | Sort-Object RecordId | Format-List RecordId, TimeCreated, ProviderName, Id, Message
