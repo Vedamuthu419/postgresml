@@ -40,3 +40,7 @@ foreach ($n in $nights) {
 
 
 Get-Service | Where-Object { $_.Name -match 'InMage|svagents|Azure|Backup|Veeam|Commvault|Veritas' -or $_.DisplayName -match 'InMage|Site Recovery|Azure|Backup|Veeam|Commvault|Veritas' } | Format-Table Status, Name, DisplayName -AutoSize
+
+
+
+Get-ChildItem 'C:\WindowsAzure\Logs\Plugins\Microsoft.Azure.RecoveryServices.VMSnapshot\1.0.105.0' -Recurse -File | Where-Object { $_.LastWriteTime -ge '2026-12-31 00:00:00' } | Select-String -Pattern '\b(01|19):?(04|05|06|07|34|35|36|37):' | Where-Object { $_.Line -match 'error|fail|timeout|freeze|thaw|snapshot|0x8' } | Select-Object -Last 80 | ForEach-Object { "$($_.Filename): $($_.Line)" }
