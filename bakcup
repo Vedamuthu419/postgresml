@@ -27,3 +27,11 @@ ORDER BY backup_start_date;
 SELECT name, recovery_model_desc, log_reuse_wait_desc
 FROM sys.databases
 WHERE name IN ('MARSPROD','Archived');
+
+
+$nights = @(@('2026-12-26 01:01:00','2026-12-26 01:15:00'), @('2026-12-31 01:04:00','2026-12-31 01:20:00'))
+foreach ($n in $nights) {
+  Get-WinEvent -FilterHashtable @{LogName='Application','System'; StartTime=$n[0]; EndTime=$n[1]} -ErrorAction SilentlyContinue |
+    Where-Object { $_.ProviderName -match 'VSS|SQLWRITER|volsnap|disk|stor' } |
+    Sort-Object TimeCreated | Format-List TimeCreated, ProviderName, Id, Message
+}
