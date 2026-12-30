@@ -44,3 +44,19 @@ Get-Service | Where-Object { $_.Name -match 'InMage|svagents|Azure|Backup|Veeam|
 
 
 Get-ChildItem 'C:\WindowsAzure\Logs\Plugins\Microsoft.Azure.RecoveryServices.VMSnapshot\1.0.105.0' -Recurse -File | Where-Object { $_.LastWriteTime -ge '2026-12-31 00:00:00' } | Select-String -Pattern '\b(01|19):?(04|05|06|07|34|35|36|37):' | Where-Object { $_.Line -match 'error|fail|timeout|freeze|thaw|snapshot|0x8' } | Select-Object -Last 80 | ForEach-Object { "$($_.Filename): $($_.Line)" }
+
+
+USE MARSPROD;
+SELECT SWITCHOFFSET(i.start_time, '+05:30') AS interval_start_ist,
+       SUM(rs.count_executions) AS statement_runs,
+       CAST(MAX(rs.max_duration)/60000000.0 AS DECIMAL(10,1)) AS longest_statement_min,
+       CAST(SUM(rs.avg_logical_io_writes * rs.count_executions)*8/1048576.0 AS DECIMAL(12,2)) AS writes_gb
+FROM sys.query_store_runtime_stats rs
+JOIN sys.query_store_runtime_stats_interval i ON i.runtime_stats_interval_id = rs.runtime_stats_interval_id
+JOIN sys.query_store_plan p ON p.plan_id = rs.plan_id
+JOIN sys.query_store_query q ON q.query_id = p.query_id
+WHERE q.object_id = OBJECT_ID('dbo.DPR_SURCHARGE_CALCULATION')
+  AND i.start_time >= '2026-12-26 00:00 +05:30'
+  AND DATEPART(HOUR, SWITCHOFFSET(i.start_time, '+05:30')) IN (0, 1)
+GROUP BY i.start_time
+ORDER BY i.start_time;
