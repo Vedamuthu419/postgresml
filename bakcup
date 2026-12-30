@@ -13,3 +13,17 @@ Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime='2026-12-26 01:
 
 
 Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime='2026-12-26 00:00:00'; EndTime='2026-12-26 01:05:00'} | Where-Object { $_.ProviderName -match 'SQLVDI|SQLWRITER|VSS|ESENT|Azure|Backup' -or $_.Id -in 3041,3197,3198,18264 } | Sort-Object RecordId | Format-List RecordId, TimeCreated, ProviderName, Id, Message
+
+
+SELECT type, backup_start_date, backup_finish_date, is_snapshot,
+       CAST(backup_size/1073741824.0 AS DECIMAL(10,2)) AS size_gb
+FROM msdb.dbo.backupset
+WHERE database_name = 'MARSPROD'
+  AND type IN ('D','I')
+  AND is_snapshot = 0
+  AND backup_start_date >= '20261226'
+ORDER BY backup_start_date;
+
+SELECT name, recovery_model_desc, log_reuse_wait_desc
+FROM sys.databases
+WHERE name IN ('MARSPROD','Archived');
