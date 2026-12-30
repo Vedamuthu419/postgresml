@@ -35,3 +35,8 @@ foreach ($n in $nights) {
     Where-Object { $_.ProviderName -match 'VSS|SQLWRITER|volsnap|disk|stor' } |
     Sort-Object TimeCreated | Format-List TimeCreated, ProviderName, Id, Message
 }
+
+
+
+
+Get-Service | Where-Object { $_.Name -match 'InMage|svagents|Azure|Backup|Veeam|Commvault|Veritas' -or $_.DisplayName -match 'InMage|Site Recovery|Azure|Backup|Veeam|Commvault|Veritas' } | Format-Table Status, Name, DisplayName -AutoSize
